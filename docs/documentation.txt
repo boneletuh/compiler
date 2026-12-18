@@ -96,7 +96,7 @@ Input/Output:
 Functions:
 Defining a funcion
  -Syntax:
-   "fn" + (type) + "(" + arguments + ")"
+   "fn" + (type) + "(" + arguments + ")" + scope
   Defines a function that returns a type or not and defines some arguments inside the scope of the function.
   The syntax of defining the arguments is: arg_name + ":" + type.
   and if there are multiple arguments they must be separeted by commas 
