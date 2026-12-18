@@ -29,12 +29,13 @@ typedef struct Token {
 
 #ifdef DEBUG
 void D_print_token(const Token token) {
-	printf("%.*s\n", token.length, token.beginning);
+	fprintf(D_output_file, "%.*s", token.length, token.beginning);
 }
 
 void D_print_tokens(const Token * tokens, const int amount) {
 	for (int i = 0; i < amount; i++) {
 		D_print_token(tokens[i]);
+		fprintf(D_output_file, "\n");
 	}
 }
 #endif
@@ -309,6 +310,17 @@ int number_token_to_int(const Token number) {
 	return result;
 }
 
+// convert the number into a token
+Token int_to_token(const int n) {
+	Token t = NULL_TOKEN;
+	t.beginning = smalloc(64);
+	sprintf(t.beginning, "%d", n);
+	t.length = strlen(t.beginning);
+	t.type = Number;
+	return t;
+}
+
+
 // returns if 2 tokens are equal
 bool compare_str_of_tokens(const Token token1, const Token token2) {
 	// if the tokens are number see if their integer values are the same
@@ -324,6 +336,18 @@ bool compare_str_of_tokens(const Token token1, const Token token2) {
 		}
 	}
 	return true;
+}
+
+void add_token_to_file(FILE * file_ptr, const Token token) {
+	fprintf(file_ptr, "%.*s", token.length, token.beginning);
+}
+
+// converts the token to a newly allocated string
+char * token_to_string(const Token token) {
+	char * str = smalloc(token.length + 1);
+	memcpy(str, token.beginning, token.length);
+	str[token.length] = '\0';
+	return str;
 }
 
 #endif

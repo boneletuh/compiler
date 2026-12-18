@@ -3,12 +3,11 @@
 
 int main(int argc, char ** argv) {
 	if (argc != 3) {
-		error("invalid number of cmd arguments, you must write:\n  compiler [input file path] [output file path]");
+		errorf("invalid number of cmd arguments, you must write:\n  compiler [input file path] [output file path]");
 	}
 	// start clock
 	clock_t start = clock();
 
-	// TODO: improve cmd args handling
 	char * code = argv[1];
 	char * out_file = argv[2];
 
