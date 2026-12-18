@@ -7,7 +7,6 @@
 #include "mlib.h"
 #include "tokenizer.h"
 
-
 typedef struct Node_Type {
 	Token token;
 	enum {
@@ -49,7 +48,7 @@ typedef struct Node_Expresion {
 		expresion_binary_operation_type,
 		expresion_unary_operation_type,
 		expresion_array_type,
-		expresion_func_call_type,
+		expresion_func_call_type
 	} expresion_type;
 	union {
 		Token expresion_number_value;
@@ -91,7 +90,6 @@ typedef struct Node_Func_call {
 	Node_Expresion * args;
 } Node_Func_call;
 
-// TODO: implement the assgn dest in parsing as a general expression and later check that its valid in the checker
 typedef struct Assignment_Dest {
 	enum {
 		assgn_dest_var_name_type,
@@ -219,26 +217,27 @@ void D_print_expresion(Node_Expresion expresion, int depth);
 void D_print_assgn_destination(Assignment_Dest assgn_dest, int depth) {
 	switch (assgn_dest.destination_type) {
 		case assgn_dest_var_name_type:
-			printf("%*sVar name assign:\n", depth, "");
+			fprintf(D_output_file, "%*sVar name assign:\n", depth, "");
 			depth++;
-			printf("%*s", depth+1, "");
+			fprintf(D_output_file, "%*s", depth+1, "");
 			D_print_token(assgn_dest.destination_value.var_name);
 			break;
 
 		case assgn_dest_deref_type:
-			printf("%*sVar deref assign:\n", depth, "");
+			fprintf(D_output_file, "%*sVar deref assign:\n", depth, "");
 			depth++;
-			printf("%*s", depth+1, "");
+			fprintf(D_output_file, "%*s", depth+1, "");
 			D_print_expresion(*assgn_dest.destination_value.deref_expresion, depth+1);
 			break;
 
 		case assgn_dest_subscript_type:
-			printf("%*sVar subscript assign:\n", depth, "");
+			fprintf(D_output_file, "%*sVar subscript assign:\n", depth, "");
 			depth++;
-			printf("%*sArray name:\n", depth, "");
-			printf("%*s", depth+1, "");
+			fprintf(D_output_file, "%*sArray name:\n", depth, "");
+			fprintf(D_output_file, "%*s", depth+1, "");
 			D_print_token(assgn_dest.destination_value.array_name);
-			printf("%*sIndex:\n", depth, "");
+			fprintf(D_output_file, "\n");
+			fprintf(D_output_file, "%*sIndex:\n", depth, "");
 			D_print_expresion(*assgn_dest.destination_value.index_expr, depth+1);
 			break;
 	}
@@ -247,26 +246,28 @@ void D_print_assgn_destination(Assignment_Dest assgn_dest, int depth) {
 void D_print_expresion(const Node_Expresion expresion, int depth) {
 	switch (expresion.expresion_type) {
 		case expresion_number_type:
-			printf("%*sNode expression number:\n", depth, "");
+			fprintf(D_output_file, "%*sNode expression number:\n", depth, "");
 			depth++;
 
-			printf("%*s", depth, "");
+			fprintf(D_output_file, "%*s", depth, "");
 			D_print_token(expresion.expresion_value.expresion_number_value);
+			fprintf(D_output_file, "\n");
 			break;
 
 		case expresion_identifier_type:
-			printf("%*sNode expression identifier:\n", depth, "");
+			fprintf(D_output_file, "%*sNode expression identifier:\n", depth, "");
 			depth++;
 
-			printf("%*s", depth, "");
+			fprintf(D_output_file, "%*s", depth, "");
 			D_print_token(expresion.expresion_value.expresion_identifier_value);
+			fprintf(D_output_file, "\n");
 			break;
 
 		case expresion_binary_operation_type:
-			printf("%*sNode binary operation:\n", depth, "");
+			fprintf(D_output_file, "%*sNode binary operation:\n", depth, "");
 			depth++;
 
-			printf("%*s%s\n", depth, "", enum_to_bin_op_type((int)expresion.expresion_value.expresion_binary_operation_value->operation_type));
+			fprintf(D_output_file, "%*s%s\n", depth, "", enum_to_bin_op_type((int)expresion.expresion_value.expresion_binary_operation_value->operation_type));
 			depth++;
 
 			D_print_expresion(expresion.expresion_value.expresion_binary_operation_value->left_side, depth);
@@ -275,33 +276,34 @@ void D_print_expresion(const Node_Expresion expresion, int depth) {
 			break;
 
 		case expresion_unary_operation_type:
-			printf("%*sNode unary operation:\n", depth, "");
+			fprintf(D_output_file, "%*sNode unary operation:\n", depth, "");
 			depth++;
 
-			printf("%*s%s\n", depth, "", enum_to_uni_op_type((int)expresion.expresion_value.expresion_unary_operation_value->operation_type));
+			fprintf(D_output_file, "%*s%s\n", depth, "", enum_to_uni_op_type((int)expresion.expresion_value.expresion_unary_operation_value->operation_type));
 
 			D_print_expresion(expresion.expresion_value.expresion_unary_operation_value->expresion, depth);
 			break;
 
 		case expresion_array_type:
-			printf("%*sNode array:\n", depth, "");
+			fprintf(D_output_file, "%*sNode array:\n", depth, "");
 			depth++;
 
-			printf("%*selements count: %d\n", depth, "", expresion.expresion_value.expresion_array_value->elements_count);
+			fprintf(D_output_file, "%*selements count: %d\n", depth, "", expresion.expresion_value.expresion_array_value->elements_count);
 
 			for (int i = 0; i < expresion.expresion_value.expresion_array_value->elements_count; i++) {
-				printf("%*selement idx: %d\n", depth, "", i);
+				fprintf(D_output_file, "%*selement idx: %d\n", depth, "", i);
 				D_print_expresion(expresion.expresion_value.expresion_array_value->elements[i], depth+1);
 			}
 			break;
 		
 		case expresion_func_call_type:
-			printf("%*sNode function call:\n", depth, "");
-			printf("%*sname: ", depth, "");
+			fprintf(D_output_file, "%*sNode function call:\n", depth, "");
+			fprintf(D_output_file, "%*sname: ", depth, "");
 			D_print_token(expresion.expresion_value.expresion_func_call_value->func_name);
+			fprintf(D_output_file, "\n");
 			depth++;
 			for (int i = 0; i < expresion.expresion_value.expresion_func_call_value->args_count; i++) {
-				printf("%*sargument idx: %d\n", depth, "", i);
+				fprintf(D_output_file, "%*sargument idx: %d\n", depth, "", i);
 				D_print_expresion(expresion.expresion_value.expresion_func_call_value->args[i], depth+1);
 			}
 			break;
@@ -312,54 +314,56 @@ void D_print_expresion(const Node_Expresion expresion, int depth) {
 void D_print_type(const Node_Type type, int depth) {
 	switch (type.type_type) {
 		case type_primitive_type:
-			printf("%*sNode type primitive:\n", depth, "");
+			fprintf(D_output_file, "%*sNode type primitive:\n", depth, "");
 			depth++;
 
-			printf("%*s", depth, "");
+			fprintf(D_output_file, "%*s", depth, "");
 			D_print_token(type.type_value.type_primitive_value);
+			fprintf(D_output_file, "\n");
 			break;
 
 		case type_ptr_type:
-			printf("%*sNode type ptr:\n", depth, "");
+			fprintf(D_output_file, "%*sNode type ptr:\n", depth, "");
 			depth++;
 
-			printf("%*sptr\n", depth, "");
+			fprintf(D_output_file, "%*sptr\n", depth, "");
 			depth++;
 
 			D_print_type(*type.type_value.type_ptr_value, depth);
 			break;
 
 		case type_array_type:
-			printf("%*sNode type array:\n", depth, "");
+			fprintf(D_output_file, "%*sNode type array:\n", depth, "");
 			depth++;
 
-			printf("%*selements count: ", depth, "");
+			fprintf(D_output_file, "%*selements count: ", depth, "");
 			D_print_token(type.type_value.type_array_value->elements_count);
+			fprintf(D_output_file, "\n");
 
-			printf("%*selement type:\n", depth, "");
+			fprintf(D_output_file, "%*selement type:\n", depth, "");
 			depth++;
 			D_print_type(*type.type_value.type_array_value->primitive_type, depth);
 			break;
 		
 		case type_func_type:
-			printf("%*sNode type func:\n", depth, "");
+			fprintf(D_output_file, "%*sNode type func:\n", depth, "");
 			depth++;
 
-			printf("%*sfn\n", depth, "");
+			fprintf(D_output_file, "%*sfn\n", depth, "");
 			depth++;
 
 			if (type.type_value.type_func_value->returns_value) {
 				D_print_type(type.type_value.type_func_value->return_type, depth);
 			}
 
-			printf("%*s(\n", depth, "");
+			fprintf(D_output_file, "%*s(\n", depth, "");
 			for (int i = 0; i < type.type_value.type_func_value->args_count; i++) {
 				if (i) {
-					printf("%*s,\n", depth+1, "");
+					fprintf(D_output_file, "%*s,\n", depth+1, "");
 				}
 				D_print_type(type.type_value.type_func_value->args_type[i], depth+1);
 			}
-			printf("%*s)\n", depth, "");
+			fprintf(D_output_file, "%*s)\n", depth, "");
 
 			break;
 	}
@@ -369,55 +373,56 @@ void D_print_statement(const Node_Statement stmt, int depth) {
 	switch (stmt.statement_type) {
 		case var_declaration_type:
 			Node_Var_declaration var_decl = stmt.statement_value.var_declaration;
-			printf("%*sNode var decl:\n", depth, "");
+			fprintf(D_output_file, "%*sNode var decl:\n", depth, "");
 			depth++;
 
-			printf("%*sNode var decl name:\n", depth, "");
-			printf("%*s", depth+1, "");
+			fprintf(D_output_file, "%*sNode var decl name:\n", depth, "");
+			fprintf(D_output_file, "%*s", depth+1, "");
 			D_print_token(var_decl.var_name);
+			fprintf(D_output_file, "\n");
 
-			printf("%*sNode var decl type:\n", depth, "");
+			fprintf(D_output_file, "%*sNode var decl type:\n", depth, "");
 			D_print_type(var_decl.type, depth+1);
 
-			printf("%*sNode var decl expr:\n", depth, "");
+			fprintf(D_output_file, "%*sNode var decl expr:\n", depth, "");
 			D_print_expresion(var_decl.value, depth+1);
 			break;
 
 		case exit_node_type:
 			Node_Exit exit_node = stmt.statement_value.exit_node;
-			printf("%*sNode exit:\n", depth, "");
+			fprintf(D_output_file, "%*sNode exit:\n", depth, "");
 			depth++;
 
-			printf("%*sNode exit expr:\n", depth, "");
+			fprintf(D_output_file, "%*sNode exit expr:\n", depth, "");
 			D_print_expresion(exit_node.exit_code, depth+1);
 			break;
 
 		case print_type:
 			Node_Print print_node = stmt.statement_value.print;
-			printf("%*sNode print:\n", depth, "");
+			fprintf(D_output_file, "%*sNode print:\n", depth, "");
 			depth++;
 
-			printf("%*sNode print expr:\n", depth, "");
+			fprintf(D_output_file, "%*sNode print expr:\n", depth, "");
 			D_print_expresion(print_node.chr, depth+1);
 			break;
 
 		case var_assignment_type:
 			Node_Var_assignment var_assign = stmt.statement_value.var_assignment;
-			printf("%*sNode var assign:\n", depth, "");
+			fprintf(D_output_file, "%*sNode var assign:\n", depth, "");
 			depth++;
 
-			printf("%*sNode var assign destination:\n", depth, "");
+			fprintf(D_output_file, "%*sNode var assign destination:\n", depth, "");
 			D_print_assgn_destination(var_assign.destination, depth+1);
 
-			printf("%*sNode var assign expr:\n", depth, "");
+			fprintf(D_output_file, "%*sNode var assign expr:\n", depth, "");
 			D_print_expresion(var_assign.value, depth+1);
 			break;
 
 		case scope_type:
 			Node_Scope scope = stmt.statement_value.scope;
-			printf("%*sNode scope:\n", depth, "");
+			fprintf(D_output_file, "%*sNode scope:\n", depth, "");
 			depth++;
-			printf("%*sStatements count: %d\n", depth, "", scope.statements_count);
+			fprintf(D_output_file, "%*sStatements count: %d\n", depth, "", scope.statements_count);
 
 			for (int i = 0; i < scope.statements_count; i++) {
 				D_print_statement(scope.statements_node[i], depth);
@@ -427,23 +432,23 @@ void D_print_statement(const Node_Statement stmt, int depth) {
 
 		case if_type:
 			Node_If if_node = stmt.statement_value.if_node;
-			printf("%*sNode if:\n", depth, "");
+			fprintf(D_output_file, "%*sNode if:\n", depth, "");
 			depth++;
 
-			printf("%*sNode if condition:\n", depth, "");
+			fprintf(D_output_file, "%*sNode if condition:\n", depth, "");
 			D_print_expresion(if_node.condition, depth+1);
 
-			printf("%*sNode if scope:\n", depth, "");
+			fprintf(D_output_file, "%*sNode if scope:\n", depth, "");
 
-			printf("%*sStatements count: %d\n", depth+1, "", if_node.scope.statements_count);
+			fprintf(D_output_file, "%*sStatements count: %d\n", depth+1, "", if_node.scope.statements_count);
 			for (int i = 0; i < if_node.scope.statements_count; i++) {
 				D_print_statement(if_node.scope.statements_node[i], depth+1);
 				putchar('\n');
 			}
 			if (if_node.has_else_block) {
-				printf("%*sNode else scope:\n", depth, "");
+				fprintf(D_output_file, "%*sNode else scope:\n", depth, "");
 
-				printf("%*sStatements count: %d\n", depth+1, "", if_node.else_block.statements_count);
+				fprintf(D_output_file, "%*sStatements count: %d\n", depth+1, "", if_node.else_block.statements_count);
 				for (int i = 0; i < if_node.else_block.statements_count; i++) {
 					D_print_statement(if_node.else_block.statements_node[i], depth+1);
 					putchar('\n');
@@ -453,15 +458,15 @@ void D_print_statement(const Node_Statement stmt, int depth) {
 
 		case while_type:
 			Node_While while_node = stmt.statement_value.while_node;
-			printf("%*sNode while:\n", depth, "");
+			fprintf(D_output_file, "%*sNode while:\n", depth, "");
 			depth++;
 
-			printf("%*sNode while condition:\n", depth, "");
+			fprintf(D_output_file, "%*sNode while condition:\n", depth, "");
 			D_print_expresion(while_node.condition, depth+1);
 
-			printf("%*sNode while scope:\n", depth, "");
+			fprintf(D_output_file, "%*sNode while scope:\n", depth, "");
 			depth++;
-			printf("%*sStatements count: %d\n", depth, "", while_node.scope.statements_count);
+			fprintf(D_output_file, "%*sStatements count: %d\n", depth, "", while_node.scope.statements_count);
 
 			for (int i = 0; i < while_node.scope.statements_count; i++) {
 				D_print_statement(while_node.scope.statements_node[i], depth);
@@ -471,40 +476,50 @@ void D_print_statement(const Node_Statement stmt, int depth) {
 		
 		case func_def_type:
 			Node_Func_def func_def = stmt.statement_value.func_def;
-			printf("%*sNode func def:\n", depth, "");
+			fprintf(D_output_file, "%*sNode func def:\n", depth, "");
 			depth++;
 
-			printf("%*sfn\n", depth, "");
+			fprintf(D_output_file, "%*sfn\n", depth, "");
 			depth++;
 
 			if (func_def.type.type_value.type_func_value->returns_value) {
 				D_print_type(func_def.type.type_value.type_func_value->return_type, depth);
+				fprintf(D_output_file, "\n");
 			}
 
-			printf("%*s(\n", depth, "");
+			fprintf(D_output_file, "%*s(\n", depth, "");
 			for (int i = 0; i < func_def.type.type_value.type_func_value->args_count; i++) {
 				if (i) {
-					printf("%*s,\n", depth+1, "");
+					fprintf(D_output_file, "%*s,\n", depth+1, "");
 				}
-				printf("%*s", depth+1, "");
+				fprintf(D_output_file, "%*s", depth+1, "");
 				D_print_token(func_def.type.type_value.type_func_value->args_name[i]);
+				fprintf(D_output_file, "\n");
 
 				D_print_type(func_def.type.type_value.type_func_value->args_type[i], depth+1);
 			}
-			printf("%*s)\n", depth, "");
+			fprintf(D_output_file, "%*s) {\n", depth, "");
+			for (int i = 0; i < func_def.scope.statements_count; i++) {
+				D_print_statement(func_def.scope.statements_node[i], depth+1);
+				putchar('\n');
+			}
+			fprintf(D_output_file, "%*s}\n", depth, "");
 			break;
 		
 		case return_type:
 			Node_Return return_node = stmt.statement_value.return_node;
-			printf("%*sNode return:\n", depth, "");
+			fprintf(D_output_file, "%*sNode return:\n", depth, "");
 			depth++;
-
-			D_print_expresion(return_node.ret_value, depth);
+			if (return_node.returns_value) {
+				D_print_expresion(return_node.ret_value, depth);
+			} else {
+				fprintf(D_output_file, "%*sdoes not return a value\n", depth, "");
+			}
 			break;
 
 		case expresion_stmt_type:
 			Node_Expresion expr_stmt = stmt.statement_value.expresion_stmt;
-			printf("%*sNode expresion stmt:\n", depth, "");
+			fprintf(D_output_file, "%*sNode expresion stmt:\n", depth, "");
 			depth++;
 
 			D_print_expresion(expr_stmt, depth);
@@ -513,7 +528,7 @@ void D_print_statement(const Node_Statement stmt, int depth) {
 }
 
 void D_print_syntax_tree(Node_Program tree, int depth) {
-	printf("Node program:\n");
+	fprintf(D_output_file, "Node program:\n");
 	depth++;
 	for (int i = 0; i < tree.statements_count; i++) {
 		D_print_statement(tree.statements_node[i], depth);
@@ -526,6 +541,7 @@ void D_print_syntax_tree(Node_Program tree, int depth) {
 // predeclare this functions to allow mutual recursion
 Node_Program parser(const Token * tokens);
 Node_Scope parse_scope(const Token * tokens, const int tokens_count);
+Node_Statement parse_statement_at(const Token * tokens, int * idx);
 
 // convert the string of a binary operation token into a enum that is a more manageable form
 static int get_binary_operation_type(const Token operation) {
@@ -627,6 +643,10 @@ static int offset_of_match_bracket(const Token * expr, const int expr_sz) {
 				errorf("Line:%d, column:%d.  Error: expected an opening bracket\n", expr->line_number, expr->column_number);
 			}
 		}
+		if (expr[offset].type == End_of_file || expr[offset].beginning[0] == '}' || expr[offset].beginning[0] == ';') {
+			Token last_token = expr[offset-1];
+			errorf("Line:%d, column:%d.  Error: expected a closing bracket\n", last_token.line_number, last_token.column_number);
+		}
 		if (expr[offset].type == Bracket) {
 			if (expr[offset].beginning[0] == '(') {
 				depth++;
@@ -686,7 +706,6 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 		errorf("Line:%d, column:%d.  Error: expression must not be empty\n", expresion_beginning->line_number, expresion_beginning->column_number);
 	}
 	else if (size == 1) {
-		// set the type of the expresion
 		if (expresion_beginning->type == Number) {
 			result.expresion_type = expresion_number_type;
 			result.expresion_value.expresion_number_value = *expresion_beginning;
@@ -715,12 +734,14 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 				if (expresion_beginning[i].type == Square_bracket && expresion_beginning[i].beginning[0] == '[') {
 					i += offset_of_match_square_bracket(&expresion_beginning[i], size -2);
 				}
+				else if (expresion_beginning[i].type == Bracket && expresion_beginning[i].beginning[0] == '(') {
+					i += offset_of_match_bracket(&expresion_beginning[i], size -2);
+				}
 				// if it finds a comma parse the accummulated expresion and start accumulating another one
-				if (expresion_beginning[i].type == Comma) {
+				else if (expresion_beginning[i].type == Comma) {
 					elements_count += 1;
 					result.expresion_value.expresion_array_value->elements = srealloc(result.expresion_value.expresion_array_value->elements, sizeof(*result.expresion_value.expresion_array_value->elements) * elements_count);
 					result.expresion_value.expresion_array_value->elements[elements_count -1] = parse_expresion(&expresion_beginning[expr_beginning_idx], i - expr_beginning_idx);
-					//i++;
 					expr_beginning_idx = i +1;
 				}
 			}
@@ -749,8 +770,8 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 		// if the operation to parse is binary
 		bool is_operation_bin = false;
 		int left_side_beginning = 0;
-		int left_side_size;
-		int right_side_beginning;
+		int left_side_size = 0;
+		int right_side_beginning = 0;
 		int right_side_size;
 		// if the operation to parse is unary
 		bool is_operation_uni = false;
@@ -761,22 +782,21 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 		// find the beginning and size of the left and right side of the expresion
 		int i;
 		for (i = 0; i < size; i++) {
-			// detect function calls
-			if (compare_token_to_string(expresion_beginning[i], "(")) {
-				int paren_expr_size = offset_of_match_bracket(&expresion_beginning[i], size) -1;
-				if (!was_last_op_or_null && !is_operation_bin && !is_operation_uni) {
-					is_func_call = true;
-					args_beginning = i + 1;
-					args_size = paren_expr_size;
-					i += offset_of_match_bracket(&expresion_beginning[i], -1);
-				}
-			}
 			// if it finds a bracket skip it
 			if (compare_token_to_string(expresion_beginning[i], "(")) {
+				// detect function calls
+				if (!was_last_op_or_null && !is_operation_bin && !is_operation_uni) {
+					is_func_call = true;
+					is_operation_access = false;
+					is_operation_bin = false;
+					args_beginning = i + 1;
+					args_size = offset_of_match_bracket(&expresion_beginning[i], size) -1;
+				}
+				was_last_op_or_null = false;
 				i += offset_of_match_bracket(&expresion_beginning[i], -1);
 			}
 			// if it finds a square bracket skip it
-			if (compare_token_to_string(expresion_beginning[i], "[")) {
+			else if (compare_token_to_string(expresion_beginning[i], "[")) {
 				// detect array access operation
 				// it has lower precedence than binary and unary operation
 				if (!was_last_op_or_null && !is_operation_bin && !is_operation_uni) {
@@ -786,10 +806,11 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 					index_beginning = i + 1;
 					index_size = offset_of_match_square_bracket(&expresion_beginning[i], size) -1; // substract 1 to skip the ']'
 				}
+				was_last_op_or_null = false;
 				i += offset_of_match_square_bracket(&expresion_beginning[i], size);
 			}
 			// find the operation with the lowest precedence
-			if (expresion_beginning[i].type == Operation) {
+			else if (expresion_beginning[i].type == Operation) {
 				if (was_last_op_or_null && !is_operation_bin && !is_operation_uni) {
 					// found a unary operation
 					is_operation_uni = true;
@@ -812,6 +833,7 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 				was_last_op_or_null = false;
 			}
 		}
+
 		if (is_operation_bin || is_operation_access) {
 			int enum_op_type;
 			if (is_operation_access) {
@@ -864,7 +886,6 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 					func_call->args_count += 1;
 					func_call->args = srealloc(func_call->args, sizeof(*func_call->args) * func_call->args_count);
 					func_call->args[func_call->args_count -1] = parse_expresion(&expresion_beginning[args_beginning+arg_expr_beginning], i - arg_expr_beginning);
-					//i++;
 					arg_expr_beginning = i +1;
 				}
 			}
@@ -878,9 +899,8 @@ Node_Expresion parse_expresion(const Token * expresion_beginning, const int size
 			result.expresion_value.expresion_func_call_value = func_call;
 			result.expresion_type = expresion_func_call_type;
 		}
-		// if it did not found an operation report it
 		else {
-			errorf("Line:%d, column:%d.  Error: expected an operation in expresion\n", expresion_beginning->line_number, expresion_beginning->column_number);
+			errorf("Line:%d, column:%d.  Error: invalid expression\n", expresion_beginning->line_number, expresion_beginning->column_number);
 		}
 	}
 	return result;
@@ -894,7 +914,7 @@ static int next_semicolon_offset(const Token * beginning) {
 	for (offset = 0; beginning[offset].type != Semi_colon; offset++) {
 		Token token = beginning[offset];
 		if (token.type == End_of_file) {
-			errorf("Line:%d, column:%d.  Error: could not find the expected semicolon\n", token.line_number, token.column_number);
+			errorf("Line:%d, column:%d.  Error: could not find the expected semicolon\n", beginning->line_number, beginning->column_number);
 		}
 		if (token.type == Curly_bracket) {
 			errorf("Line:%d, column:%d.  Error: expected a semicoln before curly bracket\n", token.line_number, token.column_number);
@@ -1003,13 +1023,17 @@ Node_Type parse_type(const Token * type_beginning, const int type_sz) {
 		i += 1;
 
 		int paren_offset = -1;
+		int fn_def_depth = 1;
 		for (int j = 0; j < type_sz; j++) {
-			// FIX: this is wrong if a function returns a function
-			//      do a counter that increases with 'fn' and decreases with its '(args, ...)'
-			//      until the counter is 0 then that parentheses is the one of the current function
-			if (compare_token_to_string(type_beginning[i+j], "(")) {
-				paren_offset = j;
-				break;
+			if (compare_token_to_string(type_beginning[i+j], "fn")) {
+				fn_def_depth++;
+			}
+			else if (compare_token_to_string(type_beginning[i+j], "(")) {
+				fn_def_depth--;
+				if (fn_def_depth == 0) {
+					paren_offset = j;
+					break;
+				}
 			}
 		}
 		if (paren_offset == -1) {
@@ -1059,19 +1083,27 @@ Node_Type parse_type(const Token * type_beginning, const int type_sz) {
 
 // parse a scope the same way as a program
 Node_Scope parse_scope(const Token * tokens, const int tokens_count) {
-	Token * new_tokens = smalloc((tokens_count + 1) * sizeof(Token)); // add 1 for space of the EOF token
-	// add EOF token so it can be parse tha same way as a program
-	new_tokens[tokens_count] = (Token) { .beginning = NULL,
+	Token * new_tokens = smalloc((tokens_count + 1) * sizeof(Token));
+	// add EOF token so it can not parse outside the scope
+	new_tokens[tokens_count] = (Token) {
+										 .beginning = NULL,
 										 .length = 0,
 										 .type = End_of_file
 									   };
 	memcpy(new_tokens, tokens, tokens_count * sizeof(Token));
-	// TODO: dont do this hack
-	Node_Program temp_program = parser(new_tokens);
-	free(new_tokens);
+
 	Node_Scope scope;
-	scope.statements_count = temp_program.statements_count;
-	scope.statements_node = temp_program.statements_node;
+	int statements_num = 0;
+	scope.statements_node = malloc(statements_num * sizeof(Node_Statement));
+	scope.statements_count = 0;
+	for (int i = 0; new_tokens[i].type != End_of_file; i++) {
+		statements_num++;
+		Node_Statement * new_tree = srealloc(scope.statements_node, statements_num * sizeof(Node_Statement));
+		new_tree[statements_num -1] = parse_statement_at(new_tokens, &i);
+		scope.statements_node = new_tree;
+	}
+	scope.statements_count = statements_num;
+	free(new_tokens);
 	return scope;
 }
 
@@ -1237,16 +1269,18 @@ Node_While parse_while_at(const Token * tokens, int * idx) {
 Node_Func_def parse_func_def_at(const Token * tokens, int * idx) {
 	*idx += 1; // skip the 'fn'
 	int paren_offset = 0;
-	for (int i = 0; !compare_token_to_string(tokens[*idx + i], "{"); i++) {
-		// FIX: improve this loop it is very unsafe
+	for (int i = 0; tokens[*idx + i].type != End_of_file && !compare_token_to_string(tokens[*idx + i], "{"); i++) {
 		if (compare_token_to_string(tokens[*idx + i], "(")) {
 			paren_offset = i;
 			i += offset_of_match_bracket(&tokens[*idx + i], -1);
 		}
 	}
+	if (!compare_token_to_string(tokens[*idx + paren_offset], "(")) {
+		errorf("Line:%d, column:%d.  Error: incomplete function definition\n", tokens[*idx - 1].line_number, tokens[*idx - 1].column_number);
+	}
 
 	if (paren_offset < 1) {
-		errorf("Line:%d, column:%d.  Error: expected identifier in function definition\n");
+		errorf("Line:%d, column:%d.  Error: expected identifier in function definition\n", tokens[*idx].line_number, tokens[*idx].column_number);
 	}
 	const Token name = tokens[*idx + paren_offset -1];
 	if (name.type != Identifier) {

@@ -1,15 +1,19 @@
 #ifndef COMP_H_
 #define COMP_H_
 
+#define _POSIX_C_SOURCE 200809L
 #include <time.h>
 #include <string.h>
+#include <stdio.h>
 
 #include "mlib.h"
 #include "errors.h"
 #include "tokenizer.h"
 #include "parser.h"
-#include "checker.h"
-#include "generator.h"
+#include "checker2.h"
+#include "ir.h"
+#include "gen_c.h"
+#include "gen_asm.h"
 
 
 void free_type(Node_Type type) {
@@ -158,24 +162,26 @@ void free_all_memory(char * code, Token * tokens, Node_Program syntax_tree) {
 }
 
 void compile(const char * source_code_file, const char * result_file) {
+#ifdef DEBUG
+	D_output_file = stdout;
+#endif
 	char * code = file_contents(source_code_file);
 	Token * tokens = lexer(code);
 	Node_Program syntax_tree = parser(tokens);
-	if (is_valid_program(syntax_tree)) {
-		const char * extension = get_file_extension(result_file);
-		if (strcmp(extension, ".c") == 0) {
-			gen_C_code(syntax_tree, result_file);
-		}
-		else if (strcmp(extension, ".asm") == 0) {
-			gen_NASM_code(syntax_tree, result_file);
-		}
-		else {
-			error("the output file must have a supported file extension");
-		}
+	Symbol_table symbols = check_program(syntax_tree);
+	IR ir = gen_ir(syntax_tree, symbols);
+
+	const char * extension = get_file_extension(result_file);
+	if (strcmp(extension, ".c") == 0) {
+		gen_C_code(ir, result_file);
+	}
+	else if (strcmp(extension, ".asm") == 0) {
+		gen_ASM_code(ir, result_file);
 	}
 	else {
-		error("program is not valid");
+		errorf("the output file must have a supported file extension like (.c .asm) not (%s)", extension);
 	}
+
 	free_all_memory(code, tokens, syntax_tree);
 }
 

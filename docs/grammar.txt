@@ -10,7 +10,7 @@ identifier = letter, {letter | digit} ;
 
 bin_operator = "+" | "-" | "*" | "/" | "%" | ">" | "<" | "==" ;
 
-uni_operator = "&", "*" ;
+uni_operator = "&" | "*" ;
 
 
 Type = "u64" |
